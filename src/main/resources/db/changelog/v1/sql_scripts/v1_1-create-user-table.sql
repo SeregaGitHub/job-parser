@@ -11,5 +11,5 @@ CREATE TABLE users (
     CONSTRAINT pk_users_id         PRIMARY KEY (id),
     CONSTRAINT uk_users_username   UNIQUE (username),
     CONSTRAINT uk_users_email      UNIQUE (email),
-    CONSTRAINT chk_users_role      CHECK (role IN ('ADMIN', 'USER'))
+    CONSTRAINT ch_users_role       CHECK (role IN ('ADMIN', 'USER'))
 );

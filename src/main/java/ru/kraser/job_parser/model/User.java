@@ -16,6 +16,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
+@ToString
 @Builder
 public class User implements Persistable<UUID> {
 
@@ -29,6 +30,7 @@ public class User implements Persistable<UUID> {
     private String username;
 
     @JsonIgnore
+    @ToString.Exclude
     private String password;
 
     @Builder.Default
