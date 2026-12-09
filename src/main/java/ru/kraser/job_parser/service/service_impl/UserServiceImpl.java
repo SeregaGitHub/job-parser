@@ -1,6 +1,7 @@
 package ru.kraser.job_parser.service.service_impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -13,6 +14,7 @@ import ru.kraser.job_parser.mapper.UserMapper;
 import ru.kraser.job_parser.repository.UserRepository;
 import ru.kraser.job_parser.service.UserService;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -32,10 +34,16 @@ public class UserServiceImpl implements UserService {
                         .thenReturn(user))*/
                 .doOnNext(user -> user.setRole(Role.USER))
                 .flatMap(userRepository::save)
-                .doOnNext(saved -> saved.setNewEntity(false))
+                .doOnNext(savedUser -> {
+                    savedUser.setNewEntity(false);
+                    log.info("User - '{}', created with id = {}.", savedUser.getUsername(), savedUser.getId());
+                })
+                .doOnError(DataIntegrityViolationException.class, ex -> {
+                    log.warn("User - '{}', was not created.", ex.getMostSpecificCause().getMessage());
+                })
                 .mapNotNull(UserMapper::toUserDto)
                 .onErrorMap(DataIntegrityViolationException.class, ex -> {
-                    String message = ex.getMostSpecificCause().getMessage();
+                    String message = String.valueOf(ex.getMostSpecificCause().getMessage());
                     if (message.contains("uk_users_username")) {
                         return new AlreadyExistsException("username",
                                 "Пользователь с таким именем уже существует.");
