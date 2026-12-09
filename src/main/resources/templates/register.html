@@ -8,7 +8,7 @@
     <div class="form-container">
         <h2 class="form-title">Регистрация</h2>
 
-        <form th:action="@{/register}" th:object="${registerUserDto}" method="post" novalidate>
+        <form th:action="@{/register}" th:object="${createUserDto}" method="post" novalidate>
 
             <!-- Глобальные ошибки — внутри формы -->
             <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">

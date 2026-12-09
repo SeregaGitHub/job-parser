@@ -3,7 +3,6 @@ package ru.kraser.job_parser.mapper;
 import com.github.f4b6a3.uuid.UuidCreator;
 import lombok.experimental.UtilityClass;
 import ru.kraser.job_parser.dto.CreateUserDto;
-import ru.kraser.job_parser.dto.RegisterUserDto;
 import ru.kraser.job_parser.dto.UserDto;
 import ru.kraser.job_parser.model.User;
 
@@ -27,14 +26,6 @@ public class UserMapper {
                 .role(user.getRole())
                 .enabled(user.isEnabled())
                 .createdAt(user.getCreatedAt())
-                .build();
-    }
-
-    public CreateUserDto toCreateUserDto(RegisterUserDto registerUserDto) {
-        return CreateUserDto.builder()
-                .username(registerUserDto.username())
-                .password(registerUserDto.password())
-                .email(registerUserDto.email())
                 .build();
     }
 }

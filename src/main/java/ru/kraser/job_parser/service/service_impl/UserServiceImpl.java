@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 // import reactor.core.scheduler.Schedulers;
 import ru.kraser.job_parser.dto.CreateUserDto;
-import ru.kraser.job_parser.dto.RegisterUserDto;
 import ru.kraser.job_parser.dto.UserDto;
 import ru.kraser.job_parser.enums.Role;
 import ru.kraser.job_parser.mapper.UserMapper;
@@ -20,8 +19,7 @@ public class UserServiceImpl implements UserService {
     //private final PasswordEncoder passwordEncoder;
 
     @Override
-    public Mono<UserDto> createUser(RegisterUserDto registerUserDto) {
-        CreateUserDto createUserDto = UserMapper.toCreateUserDto(registerUserDto);
+    public Mono<UserDto> createUser(CreateUserDto createUserDto) {
         return Mono.just(createUserDto)
                 .mapNotNull(UserMapper::toUser)
                 /*.flatMap(user -> Mono.fromCallable(

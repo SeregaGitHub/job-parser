@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import reactor.core.publisher.Mono;
-import ru.kraser.job_parser.dto.RegisterUserDto;
+import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.service.UserService;
 
 @Controller
@@ -21,10 +21,10 @@ public class UserController {
 
     @GetMapping("/register")
     public Mono<String> showRegisterForm(Model model) {
-        if (!model.containsAttribute("registerUserDto")) {
+        if (!model.containsAttribute("createUserDto")) {
             model.addAttribute(
-                    "registerUserDto",
-                    new RegisterUserDto(null, null, null, null)
+                    "createUserDto",
+                    new CreateUserDto(null, null, null, null)
             );
         }
         return Mono.just("register");
@@ -32,12 +32,12 @@ public class UserController {
 
     @PostMapping("/register")
     public Mono<String> register(
-            @Valid @ModelAttribute("registerUserDto") RegisterUserDto registerUserDto,
+            @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto,
             BindingResult bindingResult) {
 
-        if (registerUserDto.password() != null
-                && registerUserDto.passwordConfirmation() != null
-                && !registerUserDto.password().equals(registerUserDto.passwordConfirmation())) {
+        if (createUserDto.password() != null
+                && createUserDto.passwordConfirmation() != null
+                && !createUserDto.password().equals(createUserDto.passwordConfirmation())) {
             bindingResult.rejectValue("passwordConfirmation",
                     "passwords.mismatch", "Пароли не совпадают.");
         }
@@ -45,7 +45,7 @@ public class UserController {
         if (bindingResult.hasErrors()) return Mono.just("register");
 
 
-        return userService.createUser(registerUserDto)
+        return userService.createUser(createUserDto)
                 .thenReturn("redirect:/login?registered=true")
                 .onErrorResume(DataIntegrityViolationException.class, ex -> {
                     bindingResult.rejectValue("username", "duplicate",
