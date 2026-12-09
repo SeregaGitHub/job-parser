@@ -4,7 +4,7 @@ CREATE TABLE users (
     password          varchar(128) NOT NULL,
     enabled           boolean      NOT NULL,
     email             varchar(254) NOT NULL,
-    role              VARCHAR(20)  NOT NULL,
+    role              varchar(20)  NOT NULL,
     created_at        timestamptz  NOT NULL,
     updated_at        timestamptz  NOT NULL,
     last_login_at     timestamptz,
