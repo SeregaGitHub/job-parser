@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import reactor.core.publisher.Mono;
-import ru.kraser.job_parser.dto.RegisterUserForm;
+import ru.kraser.job_parser.dto.RegisterUserDto;
 import ru.kraser.job_parser.service.UserService;
 
 @Controller
@@ -19,17 +19,12 @@ public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/")
-    public Mono<String> index() {
-        return Mono.just("index");
-    }
-
     @GetMapping("/register")
     public Mono<String> showRegisterForm(Model model) {
-        if (!model.containsAttribute("registerForm")) {
+        if (!model.containsAttribute("registerUserDto")) {
             model.addAttribute(
-                    "registerForm",
-                    new RegisterUserForm(null, null, null, null)
+                    "registerUserDto",
+                    new RegisterUserDto(null, null, null, null)
             );
         }
         return Mono.just("register");
@@ -37,12 +32,12 @@ public class UserController {
 
     @PostMapping("/register")
     public Mono<String> register(
-            @Valid @ModelAttribute("registerForm") RegisterUserForm registerForm,
+            @Valid @ModelAttribute("registerUserDto") RegisterUserDto registerUserDto,
             BindingResult bindingResult) {
 
-        if (registerForm.password() != null
-                && registerForm.passwordConfirmation() != null
-                && !registerForm.password().equals(registerForm.passwordConfirmation())) {
+        if (registerUserDto.password() != null
+                && registerUserDto.passwordConfirmation() != null
+                && !registerUserDto.password().equals(registerUserDto.passwordConfirmation())) {
             bindingResult.rejectValue("passwordConfirmation",
                     "passwords.mismatch", "Пароли не совпадают.");
         }
@@ -50,17 +45,12 @@ public class UserController {
         if (bindingResult.hasErrors()) return Mono.just("register");
 
 
-        return userService.createUser(registerForm.toCreateUserDto())
+        return userService.createUser(registerUserDto)
                 .thenReturn("redirect:/login?registered=true")
                 .onErrorResume(DataIntegrityViolationException.class, ex -> {
                     bindingResult.rejectValue("username", "duplicate",
                             "Пользователь с таким username или email уже существует.");
                     return Mono.just("register");
                 });
-    }
-
-    @GetMapping("/login")
-    public Mono<String> loginPage() {
-        return Mono.just("login");
     }
 }

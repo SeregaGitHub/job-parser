@@ -4,8 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record RegisterUserForm(
-
+public record RegisterUserDto(
         @NotBlank(message = "Имя пользователя - обязательно для заполнения.")
         @Size(min = 4, max = 50, message = "Имя пользователя - не может быть короче 4 и длиннее 50 символов.")
         String username,
@@ -22,7 +21,4 @@ public record RegisterUserForm(
         @Email(message = "Email пользователя - имеет неверный формат.")
         String email
 ) {
-    public CreateUserDto toCreateUserDto() {
-        return new CreateUserDto(username, password, email);
-    }
 }
