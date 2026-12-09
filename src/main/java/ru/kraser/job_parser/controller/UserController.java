@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import reactor.core.publisher.Mono;
+import ru.kraser.job_parser.exception.AlreadyExistsException;
 import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.service.UserService;
 
@@ -32,17 +33,15 @@ public class UserController {
 
     @PostMapping("/register")
     public Mono<String> register(
-            @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto,
-            BindingResult bindingResult) {
+            @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto, BindingResult bindingResult
+    ) {
 
         if (bindingResult.hasErrors()) return Mono.just("register");
 
-
         return userService.createUser(createUserDto)
                 .thenReturn("redirect:/login?registered=true")
-                .onErrorResume(DataIntegrityViolationException.class, ex -> {
-                    bindingResult.rejectValue("username", "duplicate",
-                            "Пользователь с таким username или email уже существует.");
+                .onErrorResume(AlreadyExistsException.class, ex -> {
+                    bindingResult.rejectValue(ex.getField(), "duplicate", ex.getMessage());
                     return Mono.just("register");
                 });
     }
