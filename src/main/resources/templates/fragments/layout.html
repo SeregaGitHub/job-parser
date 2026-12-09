@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Job Parser</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="header" class="header">
+    <div class="header-left">
+        <a th:href="@{/}" class="header-logo">Job Parser</a>
+    </div>
+    <div class="header-right" th:if="${isAuthenticated}">
+        <span class="header-username" th:text="${username}">Пользователь</span>
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <button type="submit" class="btn btn-small btn-secondary">Выйти</button>
+        </form>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="footer">
+    <p>&copy; 2026 Job Parser. Все права защищены.</p>
+</footer>
+
+</body>
+</html>

@@ -42,9 +42,13 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
+<!--		<dependency>-->
+<!--			<groupId>org.springframework</groupId>-->
+<!--			<artifactId>spring-jdbc</artifactId>-->
+<!--		</dependency>-->
 		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-jdbc</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-jdbc</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.postgresql</groupId>
@@ -138,7 +142,7 @@
 				<artifactId>liquibase-maven-plugin</artifactId>
 				<configuration>
 					<propertyFile>liquibase.properties</propertyFile>
-<!--				<propertyFile>${project.basedir}/src/main/resources/liquibase.properties</propertyFile>-->
+<!--					<propertyFile>${project.basedir}/src/main/resources/liquibase.properties</propertyFile>-->
 				</configuration>
 			</plugin>
 		</plugins>
