@@ -35,13 +35,6 @@ public class UserController {
             @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto,
             BindingResult bindingResult) {
 
-        if (createUserDto.password() != null
-                && createUserDto.passwordConfirmation() != null
-                && !createUserDto.password().equals(createUserDto.passwordConfirmation())) {
-            bindingResult.rejectValue("passwordConfirmation",
-                    "passwords.mismatch", "Пароли не совпадают.");
-        }
-
         if (bindingResult.hasErrors()) return Mono.just("register");
 
 
