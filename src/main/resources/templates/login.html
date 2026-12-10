@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Вход - Job Parser')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="welcome-block">
+        <div class="alert alert-success" th:if="${param.registered}">
+            Пользователь успешно создан. Войдите в систему.
+        </div>
+
+        <h1 class="welcome-title">Вход в приложение</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+            Раздел находится в разработке.
+        </p>
+        <div class="welcome-buttons">
+            <a th:href="@{/}" class="btn btn-secondary">На главную</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
