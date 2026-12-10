@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import ru.kraser.job_parser.enums.Role;
@@ -27,8 +28,7 @@ public class DefaultAdminInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
 
-	/*
-	private final PasswordEncoder passwordEncoder;*/
+	private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) throws Exception {
@@ -61,8 +61,7 @@ public class DefaultAdminInitializer implements CommandLineRunner {
                     User newAdmin = User.builder()
                             .id(UuidCreator.getTimeOrderedEpoch())
                             .username(defaultAdminName)
-                            //.password(passwordEncoder.encode(defaultAdminPassword))
-                            .password(defaultAdminPassword)
+                            .password(passwordEncoder.encode(defaultAdminPassword))
                             .email(defaultAdminEmail)
                             .role(Role.ADMIN)
                             .enabled(true)
