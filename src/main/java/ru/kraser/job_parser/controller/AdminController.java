@@ -15,6 +15,6 @@ public class AdminController {
 
     @GetMapping(USER_LIST_URL)
     public Mono<String> usersList() {
-        return Mono.just("admin/users");   // шаблон templates/admin/users.html
+        return Mono.just("admin/users");
     }
 }

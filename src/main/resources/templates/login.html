@@ -5,18 +5,47 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main>
-    <div class="welcome-block">
-        <div class="alert alert-success" th:if="${param.registered}">
+    <div class="form-container">
+        <h2 class="form-title">Вход</h2>
+
+        <!-- После регистрации: /login?registered=true -->
+        <div class="alert alert-success"
+             th:if="${param['registered'] != null and !#lists.isEmpty(param['registered'])}">
             Пользователь успешно создан. Войдите в систему.
         </div>
 
-        <h1 class="welcome-title">Вход в приложение</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
-            Раздел находится в разработке.
-        </p>
-        <div class="welcome-buttons">
-            <a th:href="@{/}" class="btn btn-secondary">На главную</a>
+        <!-- После неудачного логина: /login?error -->
+        <div class="alert alert-error"
+             th:if="${param['error'] != null and !#lists.isEmpty(param['error'])}">
+            Неверное имя пользователя или пароль.
         </div>
+
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Введите имя пользователя"
+                       autocomplete="username" required autofocus/>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Введите пароль"
+                       autocomplete="current-password" required/>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Войти</button>
+            </div>
+        </form>
+
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+            Нет аккаунта?
+            <a th:href="@{/register}" style="color: var(--purple-light);">Зарегистрируйтесь</a>
+        </p>
     </div>
 </main>
 

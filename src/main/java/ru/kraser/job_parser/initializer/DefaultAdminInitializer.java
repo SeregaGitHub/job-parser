@@ -43,6 +43,8 @@ public class DefaultAdminInitializer implements CommandLineRunner {
         } else {
             log.info("Enabled admin user exist.");
         }
+
+        log.info("========== Start JOB PARSER application ==========");
     }
 
     private void restoreOrCreateAdmin() {

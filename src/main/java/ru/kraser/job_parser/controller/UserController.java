@@ -16,6 +16,6 @@ public class UserController {
 
     @GetMapping(SUBSCRIPTIONS_URL)
     public Mono<String> subscriptions() {
-        return Mono.just("user/subscriptions");  // шаблон templates/user/subscriptions.html
+        return Mono.just("user/subscriptions");
     }
 }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Подписки - Job Parser')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="welcome-block">
+        <h1 class="welcome-title">Мои подписки</h1>
+        <p style="color: var(--text-secondary);">Раздел в разработке.</p>
+
+        <div style="margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--border-purple);
+                    border-radius: 8px; background: var(--bg-card); text-align: left;">
+            <p style="color: var(--purple-light); font-weight: 600; margin-bottom: 0.8rem;">
+                DEBUG: GlobalModelAttributes
+            </p>
+            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
+                isAuthenticated: <strong th:text="${isAuthenticated}">?</strong>
+            </p>
+            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
+                username: <strong th:text="${username}">?</strong>
+            </p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
