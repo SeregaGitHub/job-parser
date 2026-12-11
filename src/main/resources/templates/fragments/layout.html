@@ -15,6 +15,7 @@
     <div class="header-right" th:if="${isAuthenticated}">
         <span class="header-username" th:text="${username}">Пользователь</span>
         <form th:action="@{/logout}" method="post" class="logout-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <button type="submit" class="btn btn-small btn-secondary">Выйти</button>
         </form>
     </div>
