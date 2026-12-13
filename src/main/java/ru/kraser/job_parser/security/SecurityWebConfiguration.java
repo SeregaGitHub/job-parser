@@ -9,6 +9,7 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authentication.ServerAuthenticationSuccessHandler;
 import org.springframework.security.web.server.authentication.logout.RedirectServerLogoutSuccessHandler;
 import org.springframework.security.web.server.authentication.logout.ServerLogoutSuccessHandler;
+import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
 import org.springframework.web.server.ServerWebExchange;
 import ru.kraser.job_parser.enums.Role;
 
@@ -24,7 +25,11 @@ public class SecurityWebConfiguration {
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
         return http
                 .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers(ROOT_URL, REGISTER_URL, LOGIN_URL, "/css/**", "/js/**").permitAll()
+                        .pathMatchers(
+                                ROOT_URL, REGISTER_URL, LOGIN_URL,
+                                ERROR_URL + "/**",
+                                "/css/**", "/js/**"
+                        ).permitAll()
                         .pathMatchers(ADMIN_URL + "/**").hasRole(Role.ADMIN.name())
                         .pathMatchers(USER_URL + "/**").hasAnyRole(Role.ADMIN.name(), Role.USER.name())
                         .anyExchange().authenticated()
@@ -37,6 +42,9 @@ public class SecurityWebConfiguration {
                         logout -> logout
                                 .logoutUrl(LOGOUT_URL)
                                 .logoutSuccessHandler(logoutSuccessHandler())
+                )
+                .exceptionHandling(ex -> ex
+                        .accessDeniedHandler(accessDeniedHandler())
                 )
                 .build();
     }
@@ -61,5 +69,14 @@ public class SecurityWebConfiguration {
         RedirectServerLogoutSuccessHandler handler = new RedirectServerLogoutSuccessHandler();
         handler.setLogoutSuccessUrl(URI.create(ROOT_URL));
         return handler;
+    }
+
+    @Bean
+    public ServerAccessDeniedHandler accessDeniedHandler() {
+        return (exchange, denied) -> {
+            exchange.getResponse().setStatusCode(HttpStatus.FOUND);
+            exchange.getResponse().getHeaders().setLocation(URI.create("/error/403"));
+            return exchange.getResponse().setComplete();
+        };
     }
 }
