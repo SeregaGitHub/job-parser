@@ -1,5 +1,6 @@
 package ru.kraser.job_parser.security;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -11,15 +12,21 @@ import org.springframework.security.web.server.authentication.logout.RedirectSer
 import org.springframework.security.web.server.authentication.logout.ServerLogoutSuccessHandler;
 import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
 import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
 import ru.kraser.job_parser.enums.Role;
+import ru.kraser.job_parser.service.UserService;
 
 import java.net.URI;
+import java.util.UUID;
 
 import static ru.kraser.job_parser.util.Constant.*;
 
 @Configuration
+@RequiredArgsConstructor
 @EnableWebFluxSecurity
 public class SecurityWebConfiguration {
+
+    private final UserService userService;
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
@@ -36,7 +43,7 @@ public class SecurityWebConfiguration {
                 )
                 .formLogin(form -> form
                         .loginPage(LOGIN_URL)
-                        .authenticationSuccessHandler(roleBasedSuccessHandler())
+                        .authenticationSuccessHandler(authenticationSuccessHandler())
                 )
                 .logout(
                         logout -> logout
@@ -50,17 +57,24 @@ public class SecurityWebConfiguration {
     }
 
     @Bean
-    public ServerAuthenticationSuccessHandler roleBasedSuccessHandler() {
+    public ServerAuthenticationSuccessHandler authenticationSuccessHandler() {
         return (webFilterExchange, authentication) -> {
-            String target = authentication.getAuthorities().stream()
-                    .anyMatch(a ->
-                            a.getAuthority().equals(ROLE_PREFIX + Role.ADMIN.name())
-                    ) ? ADMIN_URL + USER_LIST_URL : USER_URL +SUBSCRIPTIONS_URL;
+            UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+            UUID userId = principal.getUser().getId();
 
-            ServerWebExchange exchange = webFilterExchange.getExchange();
-            exchange.getResponse().getHeaders().setLocation(URI.create(target));
-            exchange.getResponse().setStatusCode(HttpStatus.FOUND);
-            return exchange.getResponse().setComplete();
+            return userService.updateLastLoginAt(userId)
+                    .then(Mono.defer(() -> {
+                        String target = authentication.getAuthorities().stream()
+                                .anyMatch(a -> a.getAuthority()
+                                        .equals(ROLE_PREFIX + Role.ADMIN.name()))
+                                ? ADMIN_URL + USER_LIST_URL
+                                : USER_URL + SUBSCRIPTIONS_URL;
+
+                        ServerWebExchange exchange = webFilterExchange.getExchange();
+                        exchange.getResponse().getHeaders().setLocation(URI.create(target));
+                        exchange.getResponse().setStatusCode(HttpStatus.FOUND);
+                        return exchange.getResponse().setComplete();
+                    }));
         };
     }
 
