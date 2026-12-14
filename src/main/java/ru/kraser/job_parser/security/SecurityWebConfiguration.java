@@ -89,7 +89,7 @@ public class SecurityWebConfiguration {
     public ServerAccessDeniedHandler accessDeniedHandler() {
         return (exchange, denied) -> {
             exchange.getResponse().setStatusCode(HttpStatus.FOUND);
-            exchange.getResponse().getHeaders().setLocation(URI.create("/error/403"));
+            exchange.getResponse().getHeaders().setLocation(URI.create(ERROR_URL + "/403"));
             return exchange.getResponse().setComplete();
         };
     }
