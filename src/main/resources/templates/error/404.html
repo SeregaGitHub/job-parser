@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Страница не найдена - Job Parser')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="welcome-block">
+        <div class="error-code">404</div>
+        <h1 class="welcome-title">Страница не найдена</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+            Запрошенная страница не существует.
+        </p>
+        <div class="welcome-buttons">
+            <a th:href="@{/}" class="btn">На главную</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

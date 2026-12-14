@@ -10,6 +10,8 @@
 
         <form th:action="@{/register}" th:object="${createUserDto}" method="post" novalidate>
 
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
             <!-- Глобальные ошибки — внутри формы -->
             <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
                 <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
