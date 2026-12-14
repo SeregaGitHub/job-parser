@@ -4,6 +4,7 @@ import com.github.f4b6a3.uuid.UuidCreator;
 import lombok.experimental.UtilityClass;
 import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.dto.UserDto;
+import ru.kraser.job_parser.dto.UserFullDto;
 import ru.kraser.job_parser.model.User;
 
 @UtilityClass
@@ -26,6 +27,18 @@ public class UserMapper {
                 .role(user.getRole())
                 .enabled(user.isEnabled())
                 .createdAt(user.getCreatedAt())
+                .build();
+    }
+
+    public UserFullDto toUserFullDto(User user) {
+        return UserFullDto.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
                 .build();
     }
 }

@@ -1,8 +1,10 @@
 package ru.kraser.job_parser.service;
 
+import org.springframework.data.domain.Page;
 import reactor.core.publisher.Mono;
 import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.dto.UserDto;
+import ru.kraser.job_parser.dto.UserFullDto;
 
 import java.util.UUID;
 
@@ -11,4 +13,6 @@ public interface UserService {
     Mono<UserDto> createUser(CreateUserDto createUserDto);
 
     Mono<Void> updateLastLoginAt(UUID userId);
+
+    Mono<Page<UserFullDto>> getAllUsers(int page, int limit, String sortBy, String direction);
 }

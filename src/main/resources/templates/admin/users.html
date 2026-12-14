@@ -1,3 +1,45 @@
+<!--<!DOCTYPE html>-->
+<!--<html xmlns:th="http://www.thymeleaf.org" lang="ru">-->
+<!--<head th:replace="~{fragments/layout :: head('Пользователи - Job Parser')}"></head>-->
+<!--<body>-->
+<!--<header th:replace="~{fragments/layout :: header}"></header>-->
+
+<!--<main>-->
+<!--    <div class="welcome-block">-->
+<!--        <h1 class="welcome-title">Список пользователей</h1>-->
+<!--        <p style="color: var(&#45;&#45;text-secondary); margin-bottom: 2rem;">-->
+<!--            Раздел в разработке.-->
+<!--        </p>-->
+
+<!--        &lt;!&ndash; ВРЕМЕННЫЙ DEBUG-БЛОК для проверки GlobalModelAttributes &ndash;&gt;-->
+<!--        <div style="margin-top: 2rem; padding: 1.2rem; border: 1px solid var(&#45;&#45;border-purple);-->
+<!--                    border-radius: 8px; background: var(&#45;&#45;bg-card); text-align: left;">-->
+<!--            <p style="color: var(&#45;&#45;purple-light); font-weight: 600; margin-bottom: 0.8rem;">-->
+<!--                DEBUG: GlobalModelAttributes-->
+<!--            </p>-->
+<!--            <p style="color: var(&#45;&#45;text-secondary); margin: 0.3rem 0;">-->
+<!--                isAuthenticated:-->
+<!--                <strong th:text="${isAuthenticated}">?</strong>-->
+<!--            </p>-->
+<!--            <p style="color: var(&#45;&#45;text-secondary); margin: 0.3rem 0;">-->
+<!--                username:-->
+<!--                <strong th:text="${username}">?</strong>-->
+<!--            </p>-->
+<!--            <p style="color: var(&#45;&#45;text-secondary); margin: 0.3rem 0;">-->
+<!--                _csrf present:-->
+<!--                <strong th:text="${_csrf != null}">?</strong>-->
+<!--            </p>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</main>-->
+
+<!--<footer th:replace="~{fragments/layout :: footer}"></footer>-->
+<!--</body>-->
+<!--</html>-->
+
+
+
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head th:replace="~{fragments/layout :: head('Пользователи - Job Parser')}"></head>
@@ -5,30 +47,112 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main>
-    <div class="welcome-block">
-        <h1 class="welcome-title">Список пользователей</h1>
-        <p style="color: var(--text-secondary); margin-bottom: 2rem;">
-            Раздел в разработке.
-        </p>
+    <div class="admin-container">
+        <h1 class="page-title">Список пользователей</h1>
 
-        <!-- ВРЕМЕННЫЙ DEBUG-БЛОК для проверки GlobalModelAttributes -->
-        <div style="margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--border-purple);
-                    border-radius: 8px; background: var(--bg-card); text-align: left;">
-            <p style="color: var(--purple-light); font-weight: 600; margin-bottom: 0.8rem;">
-                DEBUG: GlobalModelAttributes
-            </p>
-            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
-                isAuthenticated:
-                <strong th:text="${isAuthenticated}">?</strong>
-            </p>
-            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
-                username:
-                <strong th:text="${username}">?</strong>
-            </p>
-            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
-                _csrf present:
-                <strong th:text="${_csrf != null}">?</strong>
-            </p>
+        <div class="table-info">
+            Показано <strong th:text="${numberOfElements}"></strong>
+            из <strong th:text="${totalElements}"></strong>
+            пользователей
+        </div>
+
+        <!-- fmt — форматтер даты/времени с системной зоной, один на всю таблицу -->
+        <table class="admin-table"
+               th:with="fmt=${T(java.time.format.DateTimeFormatter)
+                                  .ofPattern('dd.MM.yyyy HH:mm')
+                                  .withZone(T(java.time.ZoneId).systemDefault())}">
+            <thead>
+            <tr>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='username', direction=${sortBy == 'username' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Username
+                        <span class="sort-arrow" th:if="${sortBy == 'username'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='email', direction=${sortBy == 'email' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Email
+                        <span class="sort-arrow" th:if="${sortBy == 'email'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='role', direction=${sortBy == 'role' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Role
+                        <span class="sort-arrow" th:if="${sortBy == 'role'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='createdAt', direction=${sortBy == 'createdAt' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Created
+                        <span class="sort-arrow" th:if="${sortBy == 'createdAt'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='updatedAt', direction=${sortBy == 'updatedAt' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Updated
+                        <span class="sort-arrow" th:if="${sortBy == 'updatedAt'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/admin/users(sortBy='lastLoginAt', direction=${sortBy == 'lastLoginAt' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
+                        Last login
+                        <span class="sort-arrow" th:if="${sortBy == 'lastLoginAt'}"
+                              th:text="${direction == 'ASC' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="6" class="empty-state">Пользователи не найдены</td>
+            </tr>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.email}"></td>
+                <td>
+                        <span class="role-badge"
+                              th:classappend="${user.role.name() == 'ADMIN' ? 'role-admin' : 'role-user'}"
+                              th:text="${user.role}"></span>
+                </td>
+                <td th:text="${user.createdAt != null ? fmt.format(user.createdAt) : '—'}"></td>
+                <td th:text="${user.updatedAt != null ? fmt.format(user.updatedAt) : '—'}"></td>
+                <td th:text="${user.lastLoginAt != null ? fmt.format(user.lastLoginAt) : '—'}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="table-footer">
+            <div class="limit-selector">
+                Показывать по:
+                <a th:href="@{/admin/users(page=0, limit=10, sortBy=${sortBy}, direction=${direction})}"
+                   th:classappend="${size == 10 ? 'active' : ''}">10</a>
+                <a th:href="@{/admin/users(page=0, limit=20, sortBy=${sortBy}, direction=${direction})}"
+                   th:classappend="${size == 20 ? 'active' : ''}">20</a>
+                <a th:href="@{/admin/users(page=0, limit=50, sortBy=${sortBy}, direction=${direction})}"
+                   th:classappend="${size == 50 ? 'active' : ''}">50</a>
+            </div>
+
+            <div class="pagination" th:if="${totalPages > 1}">
+                <a class="btn btn-small btn-secondary"
+                   th:classappend="${isFirst ? 'disabled' : ''}"
+                   th:href="@{/admin/users(page=${T(java.lang.Math).max(0, currentPage - 1)}, limit=${size}, sortBy=${sortBy}, direction=${direction})}">
+                    ← Назад
+                </a>
+                <span class="page-info">
+                    Страница <strong th:text="${currentPage + 1}"></strong>
+                    из <strong th:text="${totalPages}"></strong>
+                </span>
+                <a class="btn btn-small btn-secondary"
+                   th:classappend="${isLast ? 'disabled' : ''}"
+                   th:href="@{/admin/users(page=${T(java.lang.Math).min(totalPages - 1, currentPage + 1)}, limit=${size}, sortBy=${sortBy}, direction=${direction})}">
+                    Вперёд →
+                </a>
+            </div>
         </div>
     </div>
 </main>

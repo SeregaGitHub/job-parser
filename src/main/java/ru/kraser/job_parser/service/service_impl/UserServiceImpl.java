@@ -3,6 +3,7 @@ package ru.kraser.job_parser.service.service_impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.*;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.dto.UserDto;
+import ru.kraser.job_parser.dto.UserFullDto;
 import ru.kraser.job_parser.enums.Role;
 import ru.kraser.job_parser.exception.AlreadyExistsException;
 import ru.kraser.job_parser.mapper.UserMapper;
@@ -17,6 +19,7 @@ import ru.kraser.job_parser.repository.UserRepository;
 import ru.kraser.job_parser.service.UserService;
 
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -27,6 +30,12 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final DatabaseClient databaseClient;
+
+    private static final Set<String> ALLOWED_SORT_VALUES =
+            Set.of("username", "email", "role", "createdAt", "updatedAt", "lastLoginAt");
+    private static final int DEFAULT_LIMIT = 10;
+    private static final int MAX_LIMIT = 50;
+    private static final String DEFAULT_SORT_VALUE = "createdAt";
 
     @Override
     public Mono<UserDto> createUser(CreateUserDto dto) {
@@ -73,6 +82,31 @@ public class UserServiceImpl implements UserService {
                         "Failed to update field \"last_login_at\" for user with id={}: {}", userId, ex.getMessage()))
                 .onErrorComplete()
                 .then();
+    }
+
+    @Override
+    public Mono<Page<UserFullDto>> getAllUsers(int page, int limit, String sortBy, String direction) {
+
+        // validation
+        page = Math.max(page, 0);
+        limit = (limit <= 0 || limit > MAX_LIMIT) ? DEFAULT_LIMIT : limit;
+        sortBy = (sortBy == null || !ALLOWED_SORT_VALUES.contains(sortBy)) ? DEFAULT_SORT_VALUE : sortBy;
+
+        Sort.Direction curDirection =
+                "DESC".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort sort = Sort.by(Sort.Order.asc("role"), new Sort.Order(curDirection, sortBy));
+
+        Pageable pageable = PageRequest.of(page, limit, sort);
+
+        return userRepository.countByEnabledTrue()
+                .flatMap(count ->
+                        userRepository.findAllByEnabledTrue(pageable)
+                                .map(UserMapper::toUserFullDto)
+                                .collectList()
+                                .map(list ->
+                                        new PageImpl<>(list, pageable, count)
+                                )
+                );
     }
 
     // private class method
