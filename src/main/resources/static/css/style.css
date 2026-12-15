@@ -472,3 +472,95 @@ main {
         justify-content: center;
     }
 }
+
+
+/* ---------- page header + flash ---------- */
+.page-header {
+    position: relative;
+    margin-bottom: 1.5rem;
+    min-height: 2.5rem;
+}
+
+.page-header .page-title {
+    margin-bottom: 0;
+}
+
+.flash-message {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    background: rgba(46, 204, 113, 0.15);
+    border: 1px solid #2ecc71;
+    color: #a8e6b8;
+    font-size: 0.95rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(46, 204, 113, 0.3);
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+/* ---------- danger button ---------- */
+.btn-danger {
+    background: linear-gradient(135deg, #8a1a2e 0%, #c72c48 50%, #8a1a2e 100%);
+    background-size: 200% 200%;
+    color: #ffb8b8;
+    border: 2px solid #c72c48;
+    min-width: auto;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #c72c48 0%, #ff6b6b 50%, #c72c48 100%);
+    color: #fff;
+    box-shadow: 0 5px 20px rgba(199, 44, 72, 0.6);
+}
+
+/* ---------- modal dialog ---------- */
+.modal-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    border: 1px solid var(--border-purple);
+    border-radius: 12px;
+    background: var(--bg-card);
+    padding: 2rem;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.7), var(--shadow-purple);
+    color: var(--text-primary);
+    max-width: 480px;
+    width: 90%;
+}
+
+.modal-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.modal-title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--purple-light);
+}
+
+.modal-text {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.modal-text strong {
+    color: var(--text-primary);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.modal-buttons .btn {
+    min-width: 120px;
+}

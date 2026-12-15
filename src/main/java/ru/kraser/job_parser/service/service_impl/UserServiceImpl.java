@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
 import org.springframework.r2dbc.core.DatabaseClient;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -14,8 +15,10 @@ import ru.kraser.job_parser.dto.UserDto;
 import ru.kraser.job_parser.dto.UserFullDto;
 import ru.kraser.job_parser.enums.Role;
 import ru.kraser.job_parser.exception.AlreadyExistsException;
+import ru.kraser.job_parser.exception.NotFoundException;
 import ru.kraser.job_parser.mapper.UserMapper;
 import ru.kraser.job_parser.repository.UserRepository;
+import ru.kraser.job_parser.security.CurrentUserProvider;
 import ru.kraser.job_parser.service.UserService;
 
 import java.time.Instant;
@@ -30,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final DatabaseClient databaseClient;
+    private final CurrentUserProvider currentUserProvider;
 
     private static final Set<String> ALLOWED_SORT_VALUES =
             Set.of("username", "email", "role", "createdAt", "updatedAt", "lastLoginAt");
@@ -79,7 +83,7 @@ public class UserServiceImpl implements UserService {
                     }
                 })
                 .doOnError(ex -> log.warn(
-                        "Failed to update field \"last_login_at\" for user with id={}: {}", userId, ex.getMessage()))
+                        "Failed to update field \"last_login_at\" for user with id={}: {}.", userId, ex.getMessage()))
                 .onErrorComplete()
                 .then();
     }
@@ -107,6 +111,33 @@ public class UserServiceImpl implements UserService {
                                         new PageImpl<>(list, pageable, count)
                                 )
                 );
+    }
+
+    @Override
+    public Mono<Void> disableUser(UUID userId) {
+        return currentUserProvider.getCurrentUser()
+                .flatMap(userPrincipal ->
+                    userRepository.findById(userId)
+                            .switchIfEmpty(
+                                    Mono.error(new NotFoundException("Пользователь с id=" + userId + " не найден.")))
+                            .flatMap(currentUser -> {
+                                if (currentUser.getId().equals(userPrincipal.getUser().getId())) {
+                                    return Mono.error(new AccessDeniedException(
+                                            "Нельзя удалить самого себя."));
+                                }
+                                if (!currentUser.isEnabled()) {
+                                     return Mono.empty();
+                                }
+                                currentUser.setEnabled(false);
+                                return userRepository.save(currentUser)
+                                        .doOnNext(disabledUser ->
+                                            log.info("User '{}' with id={} - disabled by admin '{}' with id={}.",
+                                                    disabledUser.getUsername(), disabledUser.getId(),
+                                                    userPrincipal.getUser().getUsername(),
+                                                    userPrincipal.getUser().getId())
+                                        );
+                            })
+                ).then();
     }
 
     // private class method

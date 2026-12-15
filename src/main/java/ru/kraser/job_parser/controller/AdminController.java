@@ -1,15 +1,20 @@
 package ru.kraser.job_parser.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
+import ru.kraser.job_parser.exception.NotFoundException;
 import ru.kraser.job_parser.service.UserService;
 
-import static ru.kraser.job_parser.util.Constant.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+import static ru.kraser.job_parser.util.Constant.ADMIN_URL;
+import static ru.kraser.job_parser.util.Constant.USER_LIST_URL;
 
 @Controller
 @RequestMapping(ADMIN_URL)
@@ -24,7 +29,12 @@ public class AdminController {
             @RequestParam(defaultValue = "10") int limit,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String direction,
+            @RequestParam(required = false) String flash,
             Model model) {
+
+        if (flash != null) {
+            model.addAttribute("flashMessage", flash);
+        }
 
         return userService.getAllUsers(page, limit, sortBy, direction)
                 .doOnNext(pageData -> {
@@ -40,5 +50,15 @@ public class AdminController {
                     model.addAttribute("direction", direction);
                 })
                 .thenReturn("admin/users");
+    }
+
+    @PostMapping(USER_LIST_URL + "/{id}/disable")
+    public Mono<String> disableUser(@PathVariable UUID id) {
+        return userService.disableUser(id)
+                .thenReturn("Пользователь успешно удален.")
+                .onErrorResume(NotFoundException.class, ex -> Mono.just(ex.getMessage()))
+                .onErrorResume(AccessDeniedException.class, ex -> Mono.just(ex.getMessage()))
+                .map(message -> "redirect:" + ADMIN_URL + USER_LIST_URL
+                        + "?flash=" + URLEncoder.encode(message, StandardCharsets.UTF_8));
     }
 }
