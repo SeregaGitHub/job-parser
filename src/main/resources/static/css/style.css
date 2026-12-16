@@ -564,3 +564,10 @@ main {
 .modal-buttons .btn {
     min-width: 120px;
 }
+
+.col-number {
+    text-align: center;
+    width: 3rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;   /* ровные цифры — 1, 11, 21 не «прыгают» */
+}

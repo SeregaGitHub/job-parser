@@ -24,6 +24,7 @@
                                   .withZone(T(java.time.ZoneId).systemDefault())}">
             <thead>
             <tr>
+                <th class="col-number">№</th>
                 <th>
                     <a th:href="@{/admin/users(sortBy='username', direction=${sortBy == 'username' and direction == 'ASC' ? 'DESC' : 'ASC'}, page=0, limit=${size})}">
                         Username
@@ -71,15 +72,17 @@
             </thead>
             <tbody>
             <tr th:if="${#lists.isEmpty(users)}">
-                <td colspan="7" class="empty-state">Пользователи не найдены</td>
+                <td colspan="8" class="empty-state">Пользователи не найдены</td>
             </tr>
-            <tr th:each="user : ${users}">
+            <tr th:each="user, iterStat : ${users}">
+                <td class="col-number"
+                    th:text="${currentPage * size + iterStat.count}">1</td>
                 <td th:text="${user.username}"></td>
                 <td th:text="${user.email}"></td>
                 <td>
-                        <span class="role-badge"
-                              th:classappend="${user.role.name() == 'ADMIN' ? 'role-admin' : 'role-user'}"
-                              th:text="${user.role}"></span>
+            <span class="role-badge"
+                  th:classappend="${user.role.name() == 'ADMIN' ? 'role-admin' : 'role-user'}"
+                  th:text="${user.role}"></span>
                 </td>
                 <td th:text="${user.createdAt != null ? fmt.format(user.createdAt) : '—'}"></td>
                 <td th:text="${user.updatedAt != null ? fmt.format(user.updatedAt) : '—'}"></td>
@@ -87,7 +90,7 @@
                 <td>
                     <button type="button" class="btn btn-small btn-danger"
                             th:attr="data-disable-url=@{/admin/users/{id}/disable(id=${user.id})},
-                                         data-username=${user.username}"
+                             data-username=${user.username}"
                             onclick="openDisableDialog(this)">
                         Удалить
                     </button>
