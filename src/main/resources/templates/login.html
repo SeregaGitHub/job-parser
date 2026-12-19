@@ -8,13 +8,11 @@
     <div class="form-container">
         <h2 class="form-title">Вход</h2>
 
-        <!-- После регистрации: /login?registered=true -->
         <div class="alert alert-success"
              th:if="${param['registered'] != null and !#lists.isEmpty(param['registered'])}">
             Пользователь успешно создан. Войдите в систему.
         </div>
 
-        <!-- После неудачного логина: /login?error -->
         <div class="alert alert-error"
              th:if="${param['error'] != null and !#lists.isEmpty(param['error'])}">
             Неверное имя пользователя или пароль.

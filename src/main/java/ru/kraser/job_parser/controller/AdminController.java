@@ -1,11 +1,18 @@
 package ru.kraser.job_parser.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import ru.kraser.job_parser.dto.CreateUserDto;
+import ru.kraser.job_parser.enums.Role;
+import ru.kraser.job_parser.exception.AlreadyExistsException;
 import ru.kraser.job_parser.exception.NotFoundException;
 import ru.kraser.job_parser.service.UserService;
 
@@ -16,12 +23,56 @@ import java.util.UUID;
 import static ru.kraser.job_parser.util.Constant.ADMIN_URL;
 import static ru.kraser.job_parser.util.Constant.USER_LIST_URL;
 
+@Slf4j
 @Controller
 @RequestMapping(ADMIN_URL)
 @RequiredArgsConstructor
 public class AdminController {
 
     private final UserService userService;
+
+    @GetMapping(USER_LIST_URL + "/create")
+    public Mono<String> showCreateUserForm(Model model) {
+        if (!model.containsAttribute("createUserDto")) {
+            model.addAttribute(
+                    "createUserDto", new CreateUserDto(
+                            null, null, null, null
+                    )
+            );
+        }
+        model.addAttribute("roles", Role.values());
+        model.addAttribute("selectedRole", Role.USER);
+        return Mono.just("admin/users/create");
+    }
+
+    @PostMapping(USER_LIST_URL + "/create")
+    public Mono<String> createUser(
+            @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto,
+            BindingResult bindingResult,
+            ServerWebExchange exchange,
+            Model model) {
+
+        return exchange.getFormData()
+                .flatMap(formData -> {
+                    String roleStr = formData.getFirst("role");
+                    Role role = roleStr != null ? Role.valueOf(roleStr) : Role.USER;
+
+                    if (bindingResult.hasErrors()) {
+                        model.addAttribute("roles", Role.values());
+                        model.addAttribute("selectedRole", role);
+                        return Mono.just("admin/users/create");
+                    }
+
+                    return userService.createUserByAdmin(createUserDto, role)
+                            .thenReturn("redirect:" + ADMIN_URL + USER_LIST_URL + "?created=true")
+                            .onErrorResume(AlreadyExistsException.class, ex -> {
+                                bindingResult.rejectValue(ex.getField(), "duplicate", ex.getMessage());
+                                model.addAttribute("roles", Role.values());
+                                model.addAttribute("selectedRole", role);
+                                return Mono.just("admin/users/create");
+                            });
+                });
+    }
 
     @GetMapping(USER_LIST_URL)
     public Mono<String> usersList(

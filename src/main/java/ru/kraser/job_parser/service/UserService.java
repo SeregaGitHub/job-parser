@@ -5,12 +5,15 @@ import reactor.core.publisher.Mono;
 import ru.kraser.job_parser.dto.CreateUserDto;
 import ru.kraser.job_parser.dto.UserDto;
 import ru.kraser.job_parser.dto.UserFullDto;
+import ru.kraser.job_parser.enums.Role;
 
 import java.util.UUID;
 
 public interface UserService {
 
-    Mono<UserDto> createUser(CreateUserDto createUserDto);
+    Mono<UserDto> registerUser(CreateUserDto createUserDto);
+
+    Mono<UserDto> createUserByAdmin(CreateUserDto dto, Role role);
 
     Mono<Void> updateLastLoginAt(UUID userId);
 

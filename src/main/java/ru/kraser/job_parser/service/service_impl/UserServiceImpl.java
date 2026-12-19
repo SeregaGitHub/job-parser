@@ -42,7 +42,32 @@ public class UserServiceImpl implements UserService {
     private static final String DEFAULT_SORT_VALUE = "createdAt";
 
     @Override
-    public Mono<UserDto> createUser(CreateUserDto dto) {
+    public Mono<UserDto> registerUser(CreateUserDto createUserDto) {
+        return createUser(createUserDto, Role.USER)
+                .doOnNext(userDto ->
+                        log.info("User - '{}', created with id={}", userDto.username(), userDto.id())
+                );
+    }
+
+    @Override
+    public Mono<UserDto> createUserByAdmin(CreateUserDto dto, Role role) {
+        return currentUserProvider.getCurrentUser()
+                .filter(userPrincipal -> userPrincipal.getUser().getRole() == Role.ADMIN)
+                .switchIfEmpty(
+                        Mono.error(new AccessDeniedException("Текущий пользователь не является администратором."))
+                )
+                .flatMap(currentUser -> createUser(dto, role)
+                        .doOnNext(userDto ->
+                                log.info(
+                                        "User - '{}' with role - {}, created with id={} by admin - {} with id={}.",
+                                        userDto.username(), userDto.role(), userDto.id(),
+                                        currentUser.getUser().getUsername(), currentUser.getUser().getId()
+                                )
+                        )
+                );
+    }
+
+    private Mono<UserDto> createUser(CreateUserDto dto, Role role) {
         return Mono.just(dto)
                 .mapNotNull(UserMapper::toUser)
                 .flatMap(user -> Mono.fromCallable(
@@ -51,12 +76,9 @@ public class UserServiceImpl implements UserService {
                         .subscribeOn(Schedulers.boundedElastic())
                         .doOnNext(user::setPassword)
                         .thenReturn(user))
-                .doOnNext(user -> user.setRole(Role.USER))
+                .doOnNext(user -> user.setRole(role))
                 .flatMap(userRepository::save)
-                .doOnNext(savedUser -> {
-                    savedUser.setNewEntity(false);
-                    log.info("User - '{}', created with id={}.", savedUser.getUsername(), savedUser.getId());
-                })
+                .doOnNext(savedUser -> savedUser.setNewEntity(false))
                 .doOnError(DataIntegrityViolationException.class, ex -> {
                     log.warn("User - '{}', was not created: {}.",
                             dto.username(), ex.getMostSpecificCause().getMessage());
@@ -117,26 +139,26 @@ public class UserServiceImpl implements UserService {
     public Mono<Void> disableUser(UUID userId) {
         return currentUserProvider.getCurrentUser()
                 .flatMap(userPrincipal ->
-                    userRepository.findById(userId)
-                            .switchIfEmpty(
-                                    Mono.error(new NotFoundException("Пользователь с id=" + userId + " не найден.")))
-                            .flatMap(currentUser -> {
-                                if (currentUser.getId().equals(userPrincipal.getUser().getId())) {
-                                    return Mono.error(new AccessDeniedException(
-                                            "Нельзя удалить самого себя."));
-                                }
-                                if (!currentUser.isEnabled()) {
-                                     return Mono.empty();
-                                }
-                                currentUser.setEnabled(false);
-                                return userRepository.save(currentUser)
-                                        .doOnNext(disabledUser ->
-                                            log.info("User '{}' with id={} - disabled by admin '{}' with id={}.",
-                                                    disabledUser.getUsername(), disabledUser.getId(),
-                                                    userPrincipal.getUser().getUsername(),
-                                                    userPrincipal.getUser().getId())
-                                        );
-                            })
+                        userRepository.findById(userId)
+                                .switchIfEmpty(
+                                        Mono.error(new NotFoundException("Пользователь с id=" + userId + " не найден.")))
+                                .flatMap(currentUser -> {
+                                    if (currentUser.getId().equals(userPrincipal.getUser().getId())) {
+                                        return Mono.error(new AccessDeniedException(
+                                                "Нельзя удалить самого себя."));
+                                    }
+                                    if (!currentUser.isEnabled()) {
+                                        return Mono.empty();
+                                    }
+                                    currentUser.setEnabled(false);
+                                    return userRepository.save(currentUser)
+                                            .doOnNext(disabledUser ->
+                                                    log.info("User '{}' with id={} - disabled by admin '{}' with id={}.",
+                                                            disabledUser.getUsername(), disabledUser.getId(),
+                                                            userPrincipal.getUser().getUsername(),
+                                                            userPrincipal.getUser().getId())
+                                            );
+                                })
                 ).then();
     }
 

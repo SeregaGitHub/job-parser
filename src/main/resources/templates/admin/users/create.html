@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/layout :: head('Создание пользователя - Job Parser')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <div class="form-container">
+        <h2 class="form-title">Создание пользователя</h2>
+
+        <form th:action="@{/admin/users/create}" th:object="${createUserDto}" method="post" novalidate>
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" th:field="*{username}"
+                       placeholder="Введите имя пользователя (4-50 символов)"
+                       autocomplete="off"/>
+                <span class="form-error" th:if="${#fields.hasErrors('username')}"
+                      th:errors="*{username}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" th:field="*{password}"
+                       placeholder="Введите пароль (4-30 символов)"
+                       autocomplete="new-password"/>
+                <span class="form-error" th:if="${#fields.hasErrors('password')}"
+                      th:errors="*{password}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="passwordConfirmation">Подтверждение пароля</label>
+                <input type="password" id="passwordConfirmation" th:field="*{passwordConfirmation}"
+                       placeholder="Повторите пароль"
+                       autocomplete="new-password"/>
+                <span class="form-error" th:if="${#fields.hasErrors('passwordConfirmation')}"
+                      th:errors="*{passwordConfirmation}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" th:field="*{email}"
+                       placeholder="Введите email"
+                       autocomplete="off"/>
+                <span class="form-error" th:if="${#fields.hasErrors('email')}"
+                      th:errors="*{email}"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Роль</label>
+                <select id="role" name="role" class="form-select">
+                    <option th:each="r : ${roles}"
+                            th:value="${r.name()}"
+                            th:text="${r.name()}"
+                            th:selected="${r.name() == 'USER'}">USER</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="reset" class="btn btn-secondary">Сброс</button>
+                <button type="submit" class="btn">Создать</button>
+            </div>
+
+            <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+                <a th:href="@{/admin/users}" style="color: var(--purple-light);">
+                    ← Вернуться к списку пользователей
+                </a>
+            </p>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

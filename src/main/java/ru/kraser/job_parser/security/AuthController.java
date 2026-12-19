@@ -42,7 +42,7 @@ public class AuthController {
 
         if (bindingResult.hasErrors()) return Mono.just(REGISTER_VIEW);
 
-        return userService.createUser(createUserDto)
+        return userService.registerUser(createUserDto)
                 .thenReturn("redirect:/login?registered=true")
                 .onErrorResume(AlreadyExistsException.class, ex -> {
                     bindingResult.rejectValue(ex.getField(), "duplicate", ex.getMessage());

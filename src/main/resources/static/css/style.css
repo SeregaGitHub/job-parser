@@ -569,5 +569,50 @@ main {
     text-align: center;
     width: 3rem;
     color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;   /* ровные цифры — 1, 11, 21 не «прыгают» */
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- fixed create button ---------- */
+.btn-fixed-create {
+    position: fixed;
+    top: 110px;
+    right: 2rem;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(138, 43, 226, 0.6);
+    min-width: 130px;
+}
+
+/* ---------- select ---------- */
+.form-select {
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-purple);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: var(--purple-light);
+    box-shadow: 0 0 10px rgba(138, 43, 226, 0.4);
+}
+
+.form-select option {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* ---------- responsive: fixed button -> static ---------- */
+@media (max-width: 900px) {
+    .btn-fixed-create {
+        position: static;
+        display: inline-block;
+        margin-bottom: 1rem;
+        width: auto;
+    }
 }
