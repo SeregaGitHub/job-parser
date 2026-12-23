@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 import ru.kraser.job_parser.dto.CreateUserDto;
+import ru.kraser.job_parser.dto.UpdateUserDto;
 import ru.kraser.job_parser.dto.UserDto;
 import ru.kraser.job_parser.dto.UserFullDto;
 import ru.kraser.job_parser.enums.Role;
@@ -83,6 +84,40 @@ public class UserServiceImpl implements UserService {
                     log.warn("User - '{}', was not created: {}.",
                             dto.username(), ex.getMostSpecificCause().getMessage());
                 })
+                .mapNotNull(UserMapper::toUserDto)
+                .onErrorMap(DataIntegrityViolationException.class, ex -> {
+                    String message = String.valueOf(ex.getMostSpecificCause().getMessage());
+                    return toAlreadyExistsException(message);
+                });
+    }
+
+    @Override
+    public Mono<UserDto> updateUser(UpdateUserDto dto) {
+        return currentUserProvider.getCurrentUser()
+                .flatMap(userPrincipal ->
+                        userRepository.findById(userPrincipal.getUser().getId())
+                                .switchIfEmpty(Mono.error(new NotFoundException("Текущий пользователь не найден.")))
+                                .flatMap(currentUser -> {
+                                    String oldUsername = currentUser.getUsername();
+                                    String oldEmail = currentUser.getEmail();
+                                    if (oldUsername.equals(dto.username()) &&
+                                            oldEmail.equals(dto.email())) {
+                                        return Mono.just(currentUser);
+                                    }
+                                    currentUser.setUsername(dto.username());
+                                    currentUser.setEmail(dto.email());
+                                    return userRepository.save(currentUser)
+                                            .doOnNext(updatedUser ->
+                                                    log.info("""
+                                                                User with id={} - successfully updated:
+                                                                username - '{}' -> '{}',
+                                                                email - '{}' -> '{}'.""",
+                                                            userPrincipal.getUser().getId(),
+                                                            oldUsername, updatedUser.getUsername(),
+                                                            oldEmail, updatedUser.getEmail()
+                                                    )
+                                            );
+                                }))
                 .mapNotNull(UserMapper::toUserDto)
                 .onErrorMap(DataIntegrityViolationException.class, ex -> {
                     String message = String.valueOf(ex.getMostSpecificCause().getMessage());
