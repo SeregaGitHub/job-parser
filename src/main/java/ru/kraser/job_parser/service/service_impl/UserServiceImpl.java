@@ -10,10 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
-import ru.kraser.job_parser.dto.CreateUserDto;
-import ru.kraser.job_parser.dto.UpdateUserDto;
-import ru.kraser.job_parser.dto.UserDto;
-import ru.kraser.job_parser.dto.UserFullDto;
+import ru.kraser.job_parser.dto.*;
 import ru.kraser.job_parser.enums.Role;
 import ru.kraser.job_parser.exception.AlreadyExistsException;
 import ru.kraser.job_parser.exception.NotFoundException;
@@ -109,9 +106,9 @@ public class UserServiceImpl implements UserService {
                                     return userRepository.save(currentUser)
                                             .doOnNext(updatedUser ->
                                                     log.info("""
-                                                                User with id={} - successfully updated:
-                                                                username - '{}' -> '{}',
-                                                                email - '{}' -> '{}'.""",
+                                                                    User with id={} - successfully updated:
+                                                                    username - '{}' -> '{}',
+                                                                    email - '{}' -> '{}'.""",
                                                             userPrincipal.getUser().getId(),
                                                             oldUsername, updatedUser.getUsername(),
                                                             oldEmail, updatedUser.getEmail()
@@ -123,6 +120,25 @@ public class UserServiceImpl implements UserService {
                     String message = String.valueOf(ex.getMostSpecificCause().getMessage());
                     return toAlreadyExistsException(message);
                 });
+    }
+
+    @Override
+    public Mono<UserDto> changeUserPassword(ChangeUserPasswordDto dto) {
+        return currentUserProvider.getCurrentUser()
+                .flatMap(userPrincipal ->
+                        userRepository.findById(userPrincipal.getUser().getId())
+                                .switchIfEmpty(Mono.error(new NotFoundException("Текущий пользователь не найден.")))
+                                .flatMap(currentUser -> Mono.fromCallable(
+                                                () -> passwordEncoder.encode(dto.password()))
+                                        .subscribeOn(Schedulers.boundedElastic())
+                                        .doOnNext(currentUser::setPassword)
+                                        .thenReturn(currentUser))
+                                .flatMap(userRepository::save)
+                                .doOnNext(updatedUser -> log.info(
+                                        "User with id={} — password successfully changed.",
+                                        updatedUser.getId()))
+                                .mapNotNull(UserMapper::toUserDto)
+                );
     }
 
     @Override
@@ -176,7 +192,10 @@ public class UserServiceImpl implements UserService {
                 .flatMap(userPrincipal ->
                         userRepository.findById(userId)
                                 .switchIfEmpty(
-                                        Mono.error(new NotFoundException("Пользователь с id=" + userId + " не найден.")))
+                                        Mono.error(
+                                                new NotFoundException("Пользователь с id=" + userId + " не найден.")
+                                        )
+                                )
                                 .flatMap(currentUser -> {
                                     if (currentUser.getId().equals(userPrincipal.getUser().getId())) {
                                         return Mono.error(new AccessDeniedException(
@@ -188,10 +207,12 @@ public class UserServiceImpl implements UserService {
                                     currentUser.setEnabled(false);
                                     return userRepository.save(currentUser)
                                             .doOnNext(disabledUser ->
-                                                    log.info("User '{}' with id={} - disabled by admin '{}' with id={}.",
+                                                    log.info(
+                                                            "User '{}' with id={} - disabled by admin '{}' with id={}.",
                                                             disabledUser.getUsername(), disabledUser.getId(),
                                                             userPrincipal.getUser().getUsername(),
-                                                            userPrincipal.getUser().getId())
+                                                            userPrincipal.getUser().getId()
+                                                    )
                                             );
                                 })
                 ).then();
