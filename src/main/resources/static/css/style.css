@@ -284,3 +284,394 @@ main {
     margin-bottom: 0.5rem;
     text-shadow: 0 0 30px rgba(138, 43, 226, 0.5);
 }
+
+/* ---------- admin table ---------- */
+.admin-container {
+    max-width: 1200px;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.page-title {
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    text-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+}
+
+.table-info {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.table-info strong {
+    color: var(--purple-light);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), var(--shadow-purple);
+    border: 1px solid var(--border-purple);
+}
+
+.admin-table thead {
+    background: var(--gradient-header);
+}
+
+.admin-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.admin-table th a {
+    color: var(--text-primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s ease;
+}
+
+.admin-table th a:hover {
+    color: var(--purple-light);
+}
+
+.sort-arrow {
+    font-size: 0.7rem;
+    color: var(--purple-light);
+}
+
+.admin-table tbody tr {
+    border-bottom: 1px solid var(--border-purple);
+    transition: background 0.2s ease;
+}
+
+.admin-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+    background: rgba(138, 43, 226, 0.08);
+}
+
+.admin-table td {
+    padding: 0.9rem 1rem;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 2rem;
+    font-style: italic;
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.role-admin {
+    background: rgba(199, 125, 255, 0.2);
+    color: var(--purple-light);
+    border: 1px solid var(--purple-light);
+}
+
+.role-user {
+    background: rgba(138, 43, 226, 0.15);
+    color: var(--text-primary);
+    border: 1px solid var(--border-purple);
+}
+
+.table-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.limit-selector {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.limit-selector a {
+    padding: 0.25rem 0.7rem;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.limit-selector a:hover {
+    color: var(--purple-light);
+    border-color: var(--border-purple);
+}
+
+.limit-selector a.active {
+    background: var(--gradient-button);
+    color: var(--text-primary);
+    border-color: var(--purple-light);
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.page-info {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.page-info strong {
+    color: var(--purple-light);
+}
+
+.btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: default;
+}
+
+@media (max-width: 900px) {
+    .admin-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .table-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .pagination {
+        justify-content: center;
+    }
+}
+
+
+/* ---------- page header + flash ---------- */
+.page-header {
+    position: relative;
+    margin-bottom: 1.5rem;
+    min-height: 2.5rem;
+}
+
+.page-header .page-title {
+    margin-bottom: 0;
+}
+
+.flash-message {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    background: rgba(46, 204, 113, 0.15);
+    border: 1px solid #2ecc71;
+    color: #a8e6b8;
+    font-size: 0.95rem;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(46, 204, 113, 0.3);
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+/* ---------- danger button ---------- */
+.btn-danger {
+    background: linear-gradient(135deg, #8a1a2e 0%, #c72c48 50%, #8a1a2e 100%);
+    background-size: 200% 200%;
+    color: #ffb8b8;
+    border: 2px solid #c72c48;
+    min-width: auto;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #c72c48 0%, #ff6b6b 50%, #c72c48 100%);
+    color: #fff;
+    box-shadow: 0 5px 20px rgba(199, 44, 72, 0.6);
+}
+
+/* ---------- modal dialog ---------- */
+.modal-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    border: 1px solid var(--border-purple);
+    border-radius: 12px;
+    background: var(--bg-card);
+    padding: 2rem;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.7), var(--shadow-purple);
+    color: var(--text-primary);
+    max-width: 480px;
+    width: 90%;
+}
+
+.modal-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.modal-title {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--purple-light);
+}
+
+.modal-text {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.modal-text strong {
+    color: var(--text-primary);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.modal-buttons .btn {
+    min-width: 120px;
+}
+
+.col-number {
+    text-align: center;
+    width: 3rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- fixed create button ---------- */
+.btn-fixed-create {
+    position: fixed;
+    top: 110px;
+    right: 2rem;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(138, 43, 226, 0.6);
+    min-width: 130px;
+}
+
+/* ---------- select ---------- */
+.form-select {
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-purple);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: var(--purple-light);
+    box-shadow: 0 0 10px rgba(138, 43, 226, 0.4);
+}
+
+.form-select option {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* ---------- responsive: fixed button -> static ---------- */
+@media (max-width: 900px) {
+    .btn-fixed-create {
+        position: static;
+        display: inline-block;
+        margin-bottom: 1rem;
+        width: auto;
+    }
+}
+
+/* ---------- user menu ---------- */
+.user-menu {
+    position: relative;
+    margin-right: 0.8rem;
+}
+
+.user-menu-toggle {
+    list-style: none;
+    cursor: pointer;
+    font-size: 1.3rem;
+    color: var(--purple-light);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    transition: background 0.2s ease, color 0.2s ease;
+    user-select: none;
+}
+
+.user-menu-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.user-menu-toggle:hover {
+    background: rgba(138, 43, 226, 0.2);
+    color: #fff;
+}
+
+.user-menu[open] .user-menu-toggle {
+    background: rgba(138, 43, 226, 0.3);
+}
+
+.user-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-purple);
+    border-radius: 8px;
+    min-width: 220px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), var(--shadow-purple);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;
+}
+
+.user-menu-dropdown a {
+    padding: 0.6rem 1rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.user-menu-dropdown a:hover {
+    background: rgba(138, 43, 226, 0.15);
+    color: var(--purple-light);
+}
