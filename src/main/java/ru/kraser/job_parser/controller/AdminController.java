@@ -20,8 +20,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-import static ru.kraser.job_parser.util.Constant.ADMIN_URL;
-import static ru.kraser.job_parser.util.Constant.USER_LIST_URL;
+import static ru.kraser.job_parser.util.Constant.*;
 
 @Slf4j
 @Controller
@@ -31,11 +30,11 @@ public class AdminController {
 
     private final UserService userService;
 
-    @GetMapping(USER_LIST_URL + "/create")
+    @GetMapping(USER_LIST_URL + CREATE_URL)
     public Mono<String> showCreateUserForm(Model model) {
-        if (!model.containsAttribute("createUserDto")) {
+        if (!model.containsAttribute(CREATE_USER_ATTRIBUTE)) {
             model.addAttribute(
-                    "createUserDto", new CreateUserDto(
+                    CREATE_USER_ATTRIBUTE, new CreateUserDto(
                             null, null, null, null
                     )
             );
@@ -45,9 +44,9 @@ public class AdminController {
         return Mono.just("admin/users/create");
     }
 
-    @PostMapping(USER_LIST_URL + "/create")
+    @PostMapping(USER_LIST_URL + CREATE_URL)
     public Mono<String> createUser(
-            @Valid @ModelAttribute("createUserDto") CreateUserDto createUserDto,
+            @Valid @ModelAttribute(CREATE_USER_ATTRIBUTE) CreateUserDto createUserDto,
             BindingResult bindingResult,
             ServerWebExchange exchange,
             Model model) {

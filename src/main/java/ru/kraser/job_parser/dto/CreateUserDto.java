@@ -3,6 +3,7 @@ package ru.kraser.job_parser.dto;
 import lombok.Builder;
 import org.jspecify.annotations.Nullable;
 import ru.kraser.job_parser.validation.annotation.*;
+import ru.kraser.job_parser.validation.validator.PasswordConfirmable;
 
 @PasswordsMatch
 @Builder
@@ -22,5 +23,5 @@ public record CreateUserDto(
         @Nullable
         @ValidEmail
         String email
-) {
+) implements PasswordConfirmable {
 }

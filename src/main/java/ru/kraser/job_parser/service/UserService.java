@@ -19,6 +19,8 @@ public interface UserService {
 
     Mono<Void> updateLastLoginAt(UUID userId);
 
+    Mono<UserDto> getCurrentUser();
+
     Mono<Page<UserFullDto>> getAllUsers(int page, int limit, String sortBy, String direction);
 
     Mono<Void> disableUser(UUID userId);

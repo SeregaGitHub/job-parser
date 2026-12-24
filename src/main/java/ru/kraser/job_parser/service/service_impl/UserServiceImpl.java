@@ -15,6 +15,7 @@ import ru.kraser.job_parser.enums.Role;
 import ru.kraser.job_parser.exception.AlreadyExistsException;
 import ru.kraser.job_parser.exception.NotFoundException;
 import ru.kraser.job_parser.mapper.UserMapper;
+import ru.kraser.job_parser.model.User;
 import ru.kraser.job_parser.repository.UserRepository;
 import ru.kraser.job_parser.security.CurrentUserProvider;
 import ru.kraser.job_parser.service.UserService;
@@ -90,31 +91,28 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<UserDto> updateUser(UpdateUserDto dto) {
-        return currentUserProvider.getCurrentUser()
-                .flatMap(userPrincipal ->
-                        userRepository.findById(userPrincipal.getUser().getId())
-                                .switchIfEmpty(Mono.error(new NotFoundException("Текущий пользователь не найден.")))
-                                .flatMap(currentUser -> {
-                                    String oldUsername = currentUser.getUsername();
-                                    String oldEmail = currentUser.getEmail();
-                                    if (oldUsername.equals(dto.username()) &&
-                                            oldEmail.equals(dto.email())) {
-                                        return Mono.just(currentUser);
-                                    }
-                                    currentUser.setUsername(dto.username());
-                                    currentUser.setEmail(dto.email());
-                                    return userRepository.save(currentUser)
-                                            .doOnNext(updatedUser ->
-                                                    log.info("""
-                                                                    User with id={} - successfully updated:
-                                                                    username - '{}' -> '{}',
-                                                                    email - '{}' -> '{}'.""",
-                                                            userPrincipal.getUser().getId(),
-                                                            oldUsername, updatedUser.getUsername(),
-                                                            oldEmail, updatedUser.getEmail()
-                                                    )
-                                            );
-                                }))
+        return loadCurrentUser()
+                .flatMap(currentUser -> {
+                    String oldUsername = currentUser.getUsername();
+                    String oldEmail = currentUser.getEmail();
+                    if (oldUsername.equals(dto.username()) &&
+                            oldEmail.equals(dto.email())) {
+                        return Mono.just(currentUser);
+                    }
+                    currentUser.setUsername(dto.username());
+                    currentUser.setEmail(dto.email());
+                    return userRepository.save(currentUser)
+                            .doOnNext(updatedUser ->
+                                    log.info("""
+                                                    User with id={} - successfully updated:
+                                                    username - '{}' -> '{}',
+                                                    email - '{}' -> '{}'.""",
+                                            updatedUser.getId(),
+                                            oldUsername, updatedUser.getUsername(),
+                                            oldEmail, updatedUser.getEmail()
+                                    )
+                            );
+                })
                 .mapNotNull(UserMapper::toUserDto)
                 .onErrorMap(DataIntegrityViolationException.class, ex -> {
                     String message = String.valueOf(ex.getMostSpecificCause().getMessage());
@@ -124,21 +122,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Mono<UserDto> changeUserPassword(ChangeUserPasswordDto dto) {
-        return currentUserProvider.getCurrentUser()
-                .flatMap(userPrincipal ->
-                        userRepository.findById(userPrincipal.getUser().getId())
-                                .switchIfEmpty(Mono.error(new NotFoundException("Текущий пользователь не найден.")))
-                                .flatMap(currentUser -> Mono.fromCallable(
-                                                () -> passwordEncoder.encode(dto.password()))
-                                        .subscribeOn(Schedulers.boundedElastic())
-                                        .doOnNext(currentUser::setPassword)
-                                        .thenReturn(currentUser))
-                                .flatMap(userRepository::save)
-                                .doOnNext(updatedUser -> log.info(
-                                        "User with id={} — password successfully changed.",
-                                        updatedUser.getId()))
-                                .mapNotNull(UserMapper::toUserDto)
-                );
+        return loadCurrentUser()
+                .flatMap(currentUser -> Mono.fromCallable(
+                                () -> passwordEncoder.encode(dto.password()))
+                        .subscribeOn(Schedulers.boundedElastic())
+                        .doOnNext(currentUser::setPassword)
+                        .thenReturn(currentUser))
+                .flatMap(userRepository::save)
+                .doOnNext(updatedUser -> log.info(
+                        "User with id={} — password successfully changed.",
+                        updatedUser.getId()))
+                .mapNotNull(UserMapper::toUserDto);
     }
 
     @Override
@@ -159,6 +153,12 @@ public class UserServiceImpl implements UserService {
                         "Failed to update field \"last_login_at\" for user with id={}: {}.", userId, ex.getMessage()))
                 .onErrorComplete()
                 .then();
+    }
+
+    @Override
+    public Mono<UserDto> getCurrentUser() {
+        return loadCurrentUser()
+                .mapNotNull(UserMapper::toUserDto);
     }
 
     @Override
@@ -218,7 +218,15 @@ public class UserServiceImpl implements UserService {
                 ).then();
     }
 
-    // private class method
+    // private class methods
+    private Mono<User> loadCurrentUser() {
+        return currentUserProvider.getCurrentUser()
+                .flatMap(principal ->
+                        userRepository.findById(principal.getUser().getId())
+                )
+                .switchIfEmpty(Mono.error(new NotFoundException("Текущий пользователь не найден.")));
+    }
+
     private AlreadyExistsException toAlreadyExistsException(String message) {
         if (message.contains("uk_users_username")) {
             return new AlreadyExistsException("username",
