@@ -5,25 +5,28 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main>
-    <div class="welcome-block">
-        <h1 class="welcome-title">Мои подписки</h1>
-        <p style="color: var(--text-secondary);">Раздел в разработке.</p>
+    <div class="admin-container">
+        <div class="page-header">
+            <h1 class="page-title">Мои подписки</h1>
 
-        <div style="margin-top: 2rem; padding: 1.2rem; border: 1px solid var(--border-purple);
-                    border-radius: 8px; background: var(--bg-card); text-align: left;">
-            <p style="color: var(--purple-light); font-weight: 600; margin-bottom: 0.8rem;">
-                DEBUG: GlobalModelAttributes
-            </p>
-            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
-                isAuthenticated: <strong th:text="${isAuthenticated}">?</strong>
-            </p>
-            <p style="color: var(--text-secondary); margin: 0.3rem 0;">
-                username: <strong th:text="${username}">?</strong>
-            </p>
+            <div th:if="${!#lists.isEmpty(param['passwordChanged'])}" class="flash-message">
+                Пароль успешно изменён.
+            </div>
         </div>
+
+        <p style="color: var(--text-secondary);">Раздел в разработке.</p>
     </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    document.querySelectorAll('.flash-message').forEach(flash => {
+        setTimeout(() => {
+            flash.style.opacity = '0';
+            setTimeout(() => flash.remove(), 300);
+        }, 3000);
+    });
+</script>
 </body>
 </html>

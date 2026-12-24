@@ -6,6 +6,12 @@
 
 <main>
     <div class="welcome-block">
+
+        <div th:if="${!#lists.isEmpty(param['profileUpdated'])}"
+             class="alert alert-success auto-dismiss">
+            Данные успешно обновлены. Пожалуйста, войдите снова.
+        </div>
+
         <h1 class="welcome-title">Зарегистрируйтесь или войдите в приложение</h1>
         <div class="welcome-buttons">
             <a th:href="@{/register}" class="btn">Регистрация</a>
@@ -15,5 +21,14 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    document.querySelectorAll('.auto-dismiss').forEach(el => {
+        setTimeout(() => {
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 300);
+        }, 3000);
+    });
+</script>
 </body>
 </html>

@@ -13,6 +13,10 @@
                 Пользователь успешно создан.
             </div>
 
+            <div th:if="${!#lists.isEmpty(param['passwordChanged'])}" class="flash-message">
+                Пароль успешно изменён.
+            </div>
+
             <div th:if="${flashMessage}" class="flash-message" th:text="${flashMessage}"></div>
         </div>
 
